@@ -106,31 +106,36 @@ The released Task 2 files are:
 
 ```text
 fets2027-data/
-  Task2_Classification_Training_Partition.csv    # ID,Site_ID,Label
-  Task2_Classification_Validation_Labels.csv     # ID,Label
+  FeTS++2027_Data_Manifest.csv                   # subject_id,site_id_v1,tumor_type
   training/FETS2027_Tr_*/                        # t1c,t1n,t2f,t2w[,seg]
-  validation/FETS2027_Va_*/                      # t1c,t1n,t2f,t2w
+  validation/FETS2027_Va_*/                      # t1c,t1n,t2f,t2w (organizer evaluation)
 ```
 
-Convert them into the runtime layout:
+Build the runtime layout with a held-out local validation split:
 
 ```bash
 python scripts/prepare_partition_datalists.py \
-  --training-partition-csv /path/to/fets2027-data/Task2_Classification_Training_Partition.csv \
-  --validation-labels-csv  /path/to/fets2027-data/Task2_Classification_Validation_Labels.csv \
+  --manifest /path/to/fets2027-data/FeTS++2027_Data_Manifest.csv \
   --training-dir  /path/to/fets2027-data/training \
-  --validation-dir /path/to/fets2027-data/validation \
-  --data-root     ./data/fets2027_task2
+  --data-root     ./data/fets2027_task2 \
+  --validation-count 16
 ```
 
-The helper maps `glioma -> 0` and `meningioma -> 1`, writes one
-`brain_tumor/datalist/site-<Site_ID>.json` per training site plus `site-All.json`,
-and embeds the **official** validation split in every site datalist so all
-simulated clients evaluate the same 395 cases. It validates two-way coverage
-between the CSVs and the case folders, requires the four modalities, and never
-writes inside the released data tree. By default the datalists reference the
-source NIfTI files in place; add `--file-mode copy` to copy them into
+The helper maps `glioma -> 0` and `meningioma -> 1` and writes one
+`brain_tumor/datalist/site-<site_id_v1>.json` per training site plus
+`site-All.json`. The 395 official validation labels are withheld, so
+`--validation-count` labeled training cases are held out and shared as the local
+validation list, exactly as in Task 1. The official partition is the manifest's
+`site_id_v1` column (24 sites, shared with Task 1); validation rows
+(`site_id_v1 = -1`) are ignored. It validates two-way coverage between the
+manifest and the case folders, requires the four modalities, and never writes
+inside the released data tree. By default the datalists reference the source
+NIfTI files in place; add `--file-mode copy` to copy them into
 `brain_tumor/dataset/`.
+
+Organizers evaluating the hidden split pass the validation labels and directory
+explicitly (`--validation-labels-csv ... --validation-dir ...`); that mode
+embeds the official 395-case validation list instead of the held-out split.
 
 ### 5. Run a local experiment
 
@@ -159,8 +164,8 @@ Notes:
 - `--validation-limit N` is a **diagnostic** speed knob that caps client-side
   validation to the first `N` cases. The organizer-side evaluator always scores
   the full validation split, so this cannot change the reported score.
-- The real Task 2 partition has 2,332 training cases across 25 sites and 395
-  validation cases. Running all 25 sites at 96³ on one GPU (or on CPU) is
+- The real Task 2 partition has 2,332 training cases across 24 sites and 395
+  validation cases. Running all 24 sites at 96³ on one GPU (or on CPU) is
   expensive; start with `data/toy` or a subset data root.
 
 ### 6. Inspect the results
@@ -211,9 +216,9 @@ The runtime expects:
 
 Each `site-<id>.json` defines the `training` cases for that partition site
 (entries carry the four modality paths, the integer class label, and the case
-subject) plus a shared `validation` list. `<id>` is the `Site_ID` value from
-`Task2_Classification_Training_Partition.csv`. Reference datalist examples are
-provided under `assets/sample_datalists/`.
+subject) plus a shared `validation` list. `<id>` is the `site_id_v1` value from
+`FeTS++2027_Data_Manifest.csv` (1-24, shared with Task 1). Reference datalist
+examples are provided under `assets/sample_datalists/`.
 
 ## Model
 

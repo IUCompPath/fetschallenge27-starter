@@ -222,3 +222,63 @@ def test_build_layout_rejects_partition_overlap():
 
     with pytest.raises(ValueError, match="appear in both partitions"):
         _build(root, validation_rows=validation_rows)
+
+
+def test_build_layout_holds_out_training_cases_by_default():
+    root = make_test_dir("partition-held-out")
+    training_csv, _, training_dir, _ = _make_tree(root)
+
+    summary = MODULE.build_layout(
+        training_partition_csv=training_csv,
+        training_dir=training_dir,
+        data_root=root / "prepared",
+        validation_count=1,
+    )
+
+    assert summary["validation_mode"] == "held_out"
+    assert summary["validation_ids"] == ["FETS2027_Tr_00003"]
+    assert summary["training_count"] == 3
+    assert summary["validation_count"] == 1
+
+    datalist_dir = root / "prepared" / "brain_tumor" / "datalist"
+    site_3 = json.loads((datalist_dir / "site-3.json").read_text(encoding="utf-8"))
+    site_7 = json.loads((datalist_dir / "site-7.json").read_text(encoding="utf-8"))
+    site_all = json.loads((datalist_dir / "site-All.json").read_text(encoding="utf-8"))
+
+    assert [entry["subject"] for entry in site_3["training"]] == [
+        "FETS2027_Tr_00000",
+        "FETS2027_Tr_00001",
+    ]
+    assert [entry["subject"] for entry in site_7["training"]] == ["FETS2027_Tr_00002"]
+    assert len(site_all["training"]) == 3
+    for site in (site_3, site_7):
+        assert [entry["subject"] for entry in site["validation"]] == [
+            "FETS2027_Tr_00003"
+        ]
+        assert site["validation"][0]["label"] == 1
+
+
+def test_build_layout_rejects_validation_count_larger_than_partition():
+    root = make_test_dir("partition-held-out-too-large")
+    training_csv, _, training_dir, _ = _make_tree(root)
+
+    with pytest.raises(ValueError, match="smaller than the number of cases"):
+        MODULE.build_layout(
+            training_partition_csv=training_csv,
+            training_dir=training_dir,
+            data_root=root / "prepared",
+            validation_count=len(TRAINING_ROWS),
+        )
+
+
+def test_build_layout_requires_labels_with_validation_dir():
+    root = make_test_dir("partition-validation-dir-only")
+    training_csv, _, training_dir, validation_dir = _make_tree(root)
+
+    with pytest.raises(ValueError, match="requires --validation-labels-csv"):
+        MODULE.build_layout(
+            training_partition_csv=training_csv,
+            training_dir=training_dir,
+            validation_dir=validation_dir,
+            data_root=root / "prepared",
+        )
