@@ -11,13 +11,34 @@ unlabelled validation cases.
 ## Tasks
 
 - **Task 1 — Federated brain tumor segmentation.** Predict the enhancing tumor (ET), tumor
-  core (TC) and whole tumor (WT) regions, scored with Dice and normalised surface distance
-  (NSD) together with a training-efficiency term.
+  core (TC) and whole tumor (WT) regions. Evaluation covers Dice and normalised surface
+  distance (NSD) together with a training-efficiency term; see *Metrics and ranking* below.
 - **Task 2 — Federated brain tumor classification.** Distinguish glioma from meningioma with
-  the same participant surface, scored with balanced accuracy at a fixed 0.5 threshold.
+  the same participant surface. The task metric is balanced accuracy at a fixed 0.5 threshold;
+  see *Metrics and ranking* below.
 
 Both tasks share the same cohort, the same cases and the same official federated partition
 (`site_id_v1`, 24 clients), so results from the two tracks are directly comparable.
+
+## Metrics and ranking (provisional)
+
+The starter reports local scores. The official ranking formula is not final, and this
+repository does not compute a ranking score yet.
+
+- **Task 1 — segmentation.** The evaluator reports per-region and mean validation Dice
+  (ET, TC, WT) from the best global checkpoint. NSD and the efficiency term are part of the
+  challenge design but are **not measured by this code**. The provisional official ranking is a
+  weighted combination of normalised Dice, normalised NSD and normalised efficiency, with the
+  weights still being confirmed; the current proposal is on the
+  [Task 1 page](https://www.synapse.org/Synapse:syn77257223/wiki/643245). The NSD and
+  efficiency measurement code is pending.
+- **Task 2 — classification.** The evaluator reports balanced accuracy at a fixed 0.5 threshold
+  (the task metric), together with sensitivity, specificity and AUROC. The official Task 2
+  ranking formula, including any efficiency term, will be announced on the
+  [Task 2 page](https://www.synapse.org/Synapse:syn77257223/wiki/643566).
+
+Until those are settled, treat the numbers printed by the starter as task-performance outputs,
+not as a leaderboard score.
 
 ## Data
 
@@ -57,8 +78,38 @@ python -c "import synapseclient; syn = synapseclient.login(); [print(syn.get(i))
 Validate the card itself:
 
 ```bash
-python -m mlcroissant validate --jsonld fetspp-2027-croissant-card-0.6.json
+pip install mlcroissant
+mlcroissant validate --jsonld fetspp-2027-croissant-card-0.6.json
 ```
+
+Read the card with mlcroissant. The card's `contentUrl`s are the gated Synapse pages, so map
+each file object to the file you downloaded; otherwise the reader fetches the landing page and
+fails the checksum check:
+
+```python
+import itertools
+
+import mlcroissant as mlc
+import synapseclient
+
+syn = synapseclient.login()
+dataset = mlc.Dataset(
+    "fetspp-2027-croissant-card-0.6.json",
+    mapping={
+        "manifest-csv": syn.get("syn78870483").path,
+        # only needed for the `images` and `masks` record sets (~34 GB and ~5.5 GB)
+        "training-archive": syn.get("syn77950185").path,
+        "validation-archive": syn.get("syn77571456").path,
+    },
+)
+
+print(dataset.metadata.name)
+for record in itertools.islice(dataset.records("cases"), 3):
+    print(record["cases/subject_id"])
+```
+
+The per-case index reads from `manifest-csv` alone; skip the two archives if you only need the
+manifest columns.
 
 ## Repository layout
 

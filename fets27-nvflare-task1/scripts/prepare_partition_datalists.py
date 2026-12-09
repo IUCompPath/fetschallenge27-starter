@@ -228,6 +228,7 @@ def build_layout(
     datalist_dir = cohort_root / "datalist"
     dataset_dir.mkdir(parents=True, exist_ok=True)
     datalist_dir.mkdir(parents=True, exist_ok=True)
+    _reset_generated_datalists(datalist_dir)
 
     if file_mode == "copy":
         for case_id in case_ids:
@@ -295,6 +296,18 @@ def build_layout(
 def _site_sort_key(site_id: str):
     stripped = site_id.lstrip("+-")
     return (0, int(site_id)) if stripped.isdigit() else (1, site_id)
+
+
+def _reset_generated_datalists(datalist_dir: Path) -> None:
+    """Drop the site lists written by an earlier run.
+
+    The generated ``site-*.json`` files are a set: a rebuild must not leave the
+    file of a site that no longer has training cases behind, because the runtime
+    discovers every ``site-*.json`` in the directory and would keep training on
+    cases this run held out for validation.
+    """
+    for path in sorted(datalist_dir.glob("site-*.json")):
+        path.unlink()
 
 
 def _case_to_entry(case_id: str, case, path_builder) -> dict:

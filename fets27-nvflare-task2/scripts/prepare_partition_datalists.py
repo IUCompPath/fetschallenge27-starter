@@ -313,8 +313,10 @@ def build_layout(
             raise ValueError(
                 "validation_count must be smaller than the number of cases."
             )
-        held_out = sorted(partition)[-validation_count:]
+        held_out = _select_held_out(partition, validation_count)
         validation_labels = {case: partition[case][1] for case in held_out}
+        if validation_count > 1:
+            _require_both_classes(validation_labels, "validation (held out)")
         validation_cases = {case: training_cases[case] for case in held_out}
         validation_mode = "held_out"
 
@@ -323,6 +325,7 @@ def build_layout(
     datalist_dir = cohort_root / "datalist"
     dataset_dir.mkdir(parents=True, exist_ok=True)
     datalist_dir.mkdir(parents=True, exist_ok=True)
+    _reset_generated_datalists(datalist_dir)
 
     if file_mode == "copy":
         for case_id, modalities in training_cases.items():
@@ -453,6 +456,70 @@ def _is_safe_site_id(site_id: str) -> bool:
 def _site_sort_key(site_id: str):
     stripped = site_id.lstrip("+-")
     return (0, int(site_id)) if stripped.isdigit() else (1, site_id)
+
+
+def _reset_generated_datalists(datalist_dir: Path) -> None:
+    """Drop the site lists written by an earlier run.
+
+    The generated ``site-*.json`` files are a set: a rebuild must not leave the
+    file of a site that no longer has training cases behind, because the runtime
+    discovers every ``site-*.json`` in the directory and would keep training on
+    cases this run held out for validation.
+    """
+    for path in sorted(datalist_dir.glob("site-*.json")):
+        path.unlink()
+
+
+def _select_held_out(
+    partition: dict[str, tuple[str, int]], validation_count: int
+) -> list[str]:
+    """Pick the local validation cases from the labelled training partition.
+
+    The choice alternates between the two diagnoses and, inside each diagnosis,
+    prefers the site that has contributed the fewest held-out cases so far. That
+    keeps the local validation split balanced by class and spread across sites,
+    which ``sorted(partition)[-validation_count:]`` does not: on the released
+    manifest the last 16 IDs are all meningiomas from one site, so a perfect
+    model still scores balanced accuracy 0.5 with AUROC undefined.
+
+    Args:
+        partition: Mapping of case ID to ``(site_id, label_index)``.
+        validation_count: Number of cases to hold out.
+
+    Returns:
+        The held-out case IDs, in selection order.
+    """
+    cases_by_label: dict[int, dict[str, list[str]]] = {}
+    for case_id, (site_id, label) in partition.items():
+        cases_by_label.setdefault(label, {}).setdefault(site_id, []).append(case_id)
+    for sites in cases_by_label.values():
+        for case_ids in sites.values():
+            case_ids.sort()
+
+    labels = sorted(cases_by_label)
+    site_picks: dict[str, int] = {}
+    held_out: list[str] = []
+    while len(held_out) < validation_count:
+        progress = False
+        for label in labels:
+            if len(held_out) >= validation_count:
+                break
+            available = [
+                site_id
+                for site_id, case_ids in cases_by_label[label].items()
+                if case_ids
+            ]
+            if not available:
+                continue
+            site_id = min(
+                available, key=lambda site: (site_picks.get(site, 0), _site_sort_key(site))
+            )
+            held_out.append(cases_by_label[label][site_id].pop(0))
+            site_picks[site_id] = site_picks.get(site_id, 0) + 1
+            progress = True
+        if not progress:
+            break
+    return held_out
 
 
 def _case_to_entry(case_id: str, modalities, label: int, path_builder) -> dict:

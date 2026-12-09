@@ -153,3 +153,40 @@ def test_build_layout_missing_training_case_raises():
             data_root=root / "prepared",
             validation_count=1,
         )
+
+
+def test_build_layout_replaces_stale_site_lists():
+    root = make_test_dir("partition-stale-lists")
+    training = root / "training"
+    data_root = root / "prepared"
+    case_ids = [f"FETS2027_Tr_{index:05d}" for index in range(4)]
+    for case_id in case_ids:
+        _write_case(training, case_id)
+
+    first_csv = root / "first.csv"
+    _write_partition(
+        first_csv, {case_id: (index % 2) + 1 for index, case_id in enumerate(case_ids)}
+    )
+    MODULE.build_layout(
+        partition_csv=first_csv,
+        training_dir=training,
+        data_root=data_root,
+        validation_count=1,
+    )
+    datalist_dir = data_root / "brain_tumor" / "datalist"
+    assert (datalist_dir / "site-1.json").exists()
+
+    merged_csv = root / "merged.csv"
+    _write_partition(merged_csv, {case_id: 2 for case_id in case_ids})
+    MODULE.build_layout(
+        partition_csv=merged_csv,
+        training_dir=training,
+        data_root=data_root,
+        validation_count=1,
+    )
+
+    assert not (datalist_dir / "site-1.json").exists()
+    assert {path.name for path in datalist_dir.glob("site-*.json")} == {
+        "site-2.json",
+        "site-All.json",
+    }

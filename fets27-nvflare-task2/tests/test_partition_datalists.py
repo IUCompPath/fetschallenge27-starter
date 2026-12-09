@@ -236,7 +236,7 @@ def test_build_layout_holds_out_training_cases_by_default():
     )
 
     assert summary["validation_mode"] == "held_out"
-    assert summary["validation_ids"] == ["FETS2027_Tr_00003"]
+    assert summary["validation_ids"] == ["FETS2027_Tr_00000"]
     assert summary["training_count"] == 3
     assert summary["validation_count"] == 1
 
@@ -245,17 +245,85 @@ def test_build_layout_holds_out_training_cases_by_default():
     site_7 = json.loads((datalist_dir / "site-7.json").read_text(encoding="utf-8"))
     site_all = json.loads((datalist_dir / "site-All.json").read_text(encoding="utf-8"))
 
-    assert [entry["subject"] for entry in site_3["training"]] == [
-        "FETS2027_Tr_00000",
-        "FETS2027_Tr_00001",
+    assert [entry["subject"] for entry in site_3["training"]] == ["FETS2027_Tr_00001"]
+    assert [entry["subject"] for entry in site_7["training"]] == [
+        "FETS2027_Tr_00002",
+        "FETS2027_Tr_00003",
     ]
-    assert [entry["subject"] for entry in site_7["training"]] == ["FETS2027_Tr_00002"]
     assert len(site_all["training"]) == 3
     for site in (site_3, site_7):
         assert [entry["subject"] for entry in site["validation"]] == [
-            "FETS2027_Tr_00003"
+            "FETS2027_Tr_00000"
         ]
-        assert site["validation"][0]["label"] == 1
+        assert site["validation"][0]["label"] == 0
+
+
+def test_build_layout_holdout_is_class_balanced_and_spread():
+    root = make_test_dir("partition-held-out-balanced")
+    training_csv, _, training_dir, _ = _make_tree(root)
+
+    first = MODULE.build_layout(
+        training_partition_csv=training_csv,
+        training_dir=training_dir,
+        data_root=root / "prepared",
+        validation_count=2,
+    )
+    second = MODULE.build_layout(
+        training_partition_csv=training_csv,
+        training_dir=training_dir,
+        data_root=root / "prepared",
+        validation_count=2,
+    )
+
+    assert first["validation_ids"] == second["validation_ids"]
+    assert first["validation_ids"] == ["FETS2027_Tr_00000", "FETS2027_Tr_00003"]
+    labels = {first["validation_ids"][0]: 0, first["validation_ids"][1]: 1}
+    assert sorted(labels.values()) == [0, 1]
+
+    datalist_dir = root / "prepared" / "brain_tumor" / "datalist"
+    site_3 = json.loads((datalist_dir / "site-3.json").read_text(encoding="utf-8"))
+    site_7 = json.loads((datalist_dir / "site-7.json").read_text(encoding="utf-8"))
+    held_out = set(first["validation_ids"])
+    for site in (site_3, site_7):
+        trained = {entry["subject"] for entry in site["training"]}
+        assert not trained & held_out
+
+
+def test_build_layout_replaces_stale_site_lists():
+    root = make_test_dir("partition-stale-lists")
+    training_csv, _, training_dir, _ = _make_tree(root)
+    data_root = root / "prepared"
+
+    MODULE.build_layout(
+        training_partition_csv=training_csv,
+        training_dir=training_dir,
+        data_root=data_root,
+        validation_count=1,
+    )
+    datalist_dir = data_root / "brain_tumor" / "datalist"
+    assert (datalist_dir / "site-3.json").exists()
+
+    merged_csv = root / "merged-partition.csv"
+    _write_csv(
+        merged_csv,
+        ["ID", "Site_ID", "Label"],
+        [(case_id, "7", label) for case_id, _, label in TRAINING_ROWS],
+    )
+    MODULE.build_layout(
+        training_partition_csv=merged_csv,
+        training_dir=training_dir,
+        data_root=data_root,
+        validation_count=1,
+    )
+
+    assert not (datalist_dir / "site-3.json").exists()
+    assert {path.name for path in datalist_dir.glob("site-*.json")} == {
+        "site-7.json",
+        "site-All.json",
+    }
+    site_7 = json.loads((datalist_dir / "site-7.json").read_text(encoding="utf-8"))
+    held_out = {"FETS2027_Tr_00000"}
+    assert {entry["subject"] for entry in site_7["training"]}.isdisjoint(held_out)
 
 
 def test_build_layout_rejects_validation_count_larger_than_partition():

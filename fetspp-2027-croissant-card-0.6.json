@@ -9,6 +9,7 @@
 	"wd": "https://www.wikidata.org/wiki/",
 	"citeAs": "cr:citeAs",
 	"column": "cr:column",
+	"containedIn": "cr:containedIn",
 	"conformsTo": "dct:conformsTo",
 	"data": {"@id": "cr:data", "@type": "@json"},
 	"dataType": {"@id": "cr:dataType", "@type": "@vocab"},
