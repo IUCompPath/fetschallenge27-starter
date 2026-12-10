@@ -289,6 +289,43 @@ def test_build_layout_holdout_is_class_balanced_and_spread():
         assert not trained & held_out
 
 
+def test_build_layout_keeps_one_training_case_per_site():
+    root = make_test_dir("partition-holdout-small-site")
+    rows = [
+        ("FETS2027_Tr_00000", "3", "glioma"),
+        ("FETS2027_Tr_00001", "3", "glioma"),
+        ("FETS2027_Tr_00002", "7", "meningioma"),
+        ("FETS2027_Tr_00003", "7", "meningioma"),
+        ("FETS2027_Tr_00004", "9", "glioma"),
+    ]
+    training_csv, _, training_dir, _ = _make_tree(root, training_rows=rows)
+
+    summary = MODULE.build_layout(
+        training_partition_csv=training_csv,
+        training_dir=training_dir,
+        data_root=root / "prepared",
+        validation_count=2,
+    )
+    assert summary["validation_count"] == 2
+
+    datalist_dir = root / "prepared" / "brain_tumor" / "datalist"
+    site_9 = json.loads((datalist_dir / "site-9.json").read_text(encoding="utf-8"))
+    assert [entry["subject"] for entry in site_9["training"]] == ["FETS2027_Tr_00004"]
+
+    held_out = set(summary["validation_ids"])
+    assert "FETS2027_Tr_00004" not in held_out
+    labels = {summary["validation_ids"][0]: 0, summary["validation_ids"][1]: 1}
+    assert sorted(labels.values()) == [0, 1]
+
+    with pytest.raises(ValueError, match="without a training case"):
+        MODULE.build_layout(
+            training_partition_csv=training_csv,
+            training_dir=training_dir,
+            data_root=root / "prepared",
+            validation_count=3,
+        )
+
+
 def test_build_layout_replaces_stale_site_lists():
     root = make_test_dir("partition-stale-lists")
     training_csv, _, training_dir, _ = _make_tree(root)

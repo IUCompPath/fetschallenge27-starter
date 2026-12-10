@@ -482,13 +482,33 @@ def _select_held_out(
     manifest the last 16 IDs are all meningiomas from one site, so a perfect
     model still scores balanced accuracy 0.5 with AUROC undefined.
 
+    Every site keeps at least one training case: a site can contribute at most
+    ``len(cases) - 1`` cases to the holdout. The requested size is rejected when
+    it cannot be reached under that constraint.
+
     Args:
         partition: Mapping of case ID to ``(site_id, label_index)``.
         validation_count: Number of cases to hold out.
 
     Returns:
         The held-out case IDs, in selection order.
+
+    Raises:
+        ValueError: If the requested holdout would leave a site without any
+            training case.
     """
+    site_totals: dict[str, int] = {}
+    for site_id, _ in partition.values():
+        site_totals[site_id] = site_totals.get(site_id, 0) + 1
+    site_capacity = {site: count - 1 for site, count in site_totals.items()}
+    max_holdout = sum(site_capacity.values())
+    if validation_count > max_holdout:
+        raise ValueError(
+            f"validation_count={validation_count} would leave at least one site "
+            f"without a training case; at most {max_holdout} case(s) can be held "
+            f"out while keeping one training case for each of the {len(site_totals)} "
+            f"sites in the partition."
+        )
     cases_by_label: dict[int, dict[str, list[str]]] = {}
     for case_id, (site_id, label) in partition.items():
         cases_by_label.setdefault(label, {}).setdefault(site_id, []).append(case_id)
@@ -508,6 +528,7 @@ def _select_held_out(
                 site_id
                 for site_id, case_ids in cases_by_label[label].items()
                 if case_ids
+                and site_picks.get(site_id, 0) < site_capacity.get(site_id, 0)
             ]
             if not available:
                 continue

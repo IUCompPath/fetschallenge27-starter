@@ -25,8 +25,8 @@ Both tasks share the same cohort, the same cases and the same official federated
 The starter reports local scores. The official ranking formula is not final, and this
 repository does not compute a ranking score yet.
 
-- **Task 1 — segmentation.** The evaluator reports per-region and mean validation Dice
-  (ET, TC, WT) from the best global checkpoint. NSD and the efficiency term are part of the
+- **Task 1 — segmentation.** The starter reports mean validation Dice across ET, TC and
+  WT for each site, and the mean of those site scores for the cohort. NSD and the efficiency term are part of the
   challenge design but are **not measured by this code**. The provisional official ranking is a
   weighted combination of normalised Dice, normalised NSD and normalised efficiency, with the
   weights still being confirmed; the current proposal is on the
@@ -58,7 +58,7 @@ not as a leaderboard score.
 
 ## Croissant dataset card
 
-[`fetspp-2027-croissant-card-0.6.json`](fetspp-2027-croissant-card-0.6.json) is a machine-readable
+[`fetspp-2027-croissant-card.json`](fetspp-2027-croissant-card.json) is a machine-readable
 description of the released dataset in Croissant 1.1 format. It covers the per-case manifest,
 the training and validation archives, the image and mask FileSets, the splits, the
 `site_id_v1` partitioning semantics, the meaning of every column, and the access requirements.
@@ -79,7 +79,7 @@ Validate the card itself:
 
 ```bash
 pip install mlcroissant
-mlcroissant validate --jsonld fetspp-2027-croissant-card-0.6.json
+mlcroissant validate --jsonld fetspp-2027-croissant-card.json
 ```
 
 Read the card with mlcroissant. The card's `contentUrl`s are the gated Synapse pages, so map
@@ -94,7 +94,7 @@ import synapseclient
 
 syn = synapseclient.login()
 dataset = mlc.Dataset(
-    "fetspp-2027-croissant-card-0.6.json",
+    "fetspp-2027-croissant-card.json",
     mapping={
         "manifest-csv": syn.get("syn78870483").path,
         # only needed for the `images` and `masks` record sets (~34 GB and ~5.5 GB)
@@ -115,7 +115,7 @@ manifest columns.
 
 - `fets27-nvflare-task1/` — NVFLARE baseline for federated segmentation
 - `fets27-nvflare-task2/` — NVFLARE baseline for federated classification
-- `fetspp-2027-croissant-card-0.6.json` — Croissant dataset card
+- `fetspp-2027-croissant-card.json` — Croissant dataset card
 
 Each task directory has its own README covering environment setup, data layout, local runs
 and submission packaging.

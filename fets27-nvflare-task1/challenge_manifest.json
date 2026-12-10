@@ -11,7 +11,7 @@
   "pyproject.toml": "0f1496b1512e1d9cc701e1e1f61ef7e8e3ba7184ab9076d6c61a9eda28f0bc3b",
   "requirements.txt": "90a7a56557574afc32f906f2e6d3ff6d00c6436932642fd52378c44a82009d67",
   "scripts/README.md": "b12b1b7bb01c17bb5b2745f5cea7fa2d15679232bb930c0e5071e1caa3e5530f",
-  "scripts/prepare_partition_datalists.py": "271feb57f0c79e1d98a1e17dcafb732ad0283e0f44e93f8df03f16f7fe9c6cb7",
+  "scripts/prepare_partition_datalists.py": "f6abafe8b3019edf400abf777f2ed44b25a5bb3d0c21a6a92f632522579b52b3",
   "setup.ps1": "03b85377727ea7a8a4a159578b348a700750a7840ba6325e04d28cbffa8f3dd7",
   "setup.sh": "105a41f9e63c70c041caf0c3b4313d62896b31093186fdbbdd2344a6dff4e857",
   "src/fets27_challenge/__init__.py": "25503be59be6a94b38ecd2bbb06d92efedc04b56e1484b4b724d8611bfedc904",
@@ -39,7 +39,7 @@
   "tests/test_evaluation.py": "1e239781262e99334545bb06c0b1f44c165213f8217e279e4e9081c7a6428f73",
   "tests/test_hparams.py": "9c87c12d641bdae4cd54d8769e8783f9bd65c14eb1326497845a3f764060d875",
   "tests/test_local_training.py": "2473efe23a88c74c9b2efc6220886892aa4a94ae645e6fd03adc2e9cceec02e4",
-  "tests/test_partition_datalists.py": "a1eac5bf4408d497051d557caf8d95dc4e3fb13a3a53344b0a35cbfb22b28286",
+  "tests/test_partition_datalists.py": "0287bdd2243e54a462a19f094047d4edf1dc52640bf23dd778331ab9a86ea594",
   "tests/test_smoke_runtime.py": "350ddea1466eda75ef2e8edb856775ecf59e1bcab50e5c5ed27034e30a579547",
   "tests/test_submission.py": "7882b78266c6f27989c5e779caef062a508c30e88ea663302d7befe07a90d370",
   "tests/test_training_dummy.py": "6119b0aed45b9c80c7f126a2e2d619539dbaaf3eb17491a2618c4defb35d249c"
