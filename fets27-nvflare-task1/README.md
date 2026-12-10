@@ -110,15 +110,18 @@ If you want to physically copy the dataset into this repo layout instead, add:
 --file-mode copy
 ```
 
-#### Option B: FeTS 2027 training data with the official partition CSV
+#### Option B: FeTS 2027 training data with the released manifest
 
 The FeTS 2027 training tree (`FETS2027_Tr_*` folders with `t1c/t1n/t2f/t2w/seg`
-files) is partitioned by the organizer-provided `Task1_Segmentation_Partition.csv`
-(`ID,Site_ID`). Use the helper script to build the runtime data root:
+files) is partitioned by the organizer-provided `FeTS++2027_Data_Manifest.csv`.
+The official federated partition is its `site_id_v1` column (institution level,
+24 clients); Task 1 and Task 2 share this partition, and `site_id_v2`/`site_id_v3`
+are provided for methodological study only. Validation rows (`site_id_v1 = -1`)
+are ignored by the helper. Build the runtime data root with:
 
 ```bash
 python scripts/prepare_partition_datalists.py \
-  --partition-csv /path/to/Task1_Segmentation_Partition.csv \
+  --manifest /path/to/FeTS++2027_Data_Manifest.csv \
   --training-dir  /path/to/fets2027-data/training \
   --data-root     ./data/fets2027 \
   --validation-count 16
@@ -218,9 +221,9 @@ The runtime expects:
 ```
 
 Each `site-<id>.json` defines the `training` cases for that partition site and a
-shared `validation` list. For the FeTS 2027 partition, `<id>` is the `Site_ID`
-value from `Task1_Segmentation_Partition.csv` (1-26). Reference datalist examples
-are provided under `assets/sample_datalists/`.
+shared `validation` list. For the FeTS 2027 partition, `<id>` is the
+`site_id_v1` value from `FeTS++2027_Data_Manifest.csv` (1-24). Reference datalist
+examples are provided under `assets/sample_datalists/`.
 
 ## Segmentation Label Scheme
 

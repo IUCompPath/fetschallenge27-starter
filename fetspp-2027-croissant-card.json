@@ -1,0 +1,311 @@
+{
+  "@context": {
+	"@language": "en",
+	"@vocab": "https://schema.org/",
+	"sc": "https://schema.org/",
+	"cr": "http://mlcommons.org/croissant/",
+	"rai": "http://mlcommons.org/croissant/RAI/",
+	"dct": "http://purl.org/dc/terms/",
+	"wd": "https://www.wikidata.org/wiki/",
+	"citeAs": "cr:citeAs",
+	"column": "cr:column",
+	"containedIn": "cr:containedIn",
+	"conformsTo": "dct:conformsTo",
+	"data": {"@id": "cr:data", "@type": "@json"},
+	"dataType": {"@id": "cr:dataType", "@type": "@vocab"},
+	"examples": {"@id": "cr:examples", "@type": "@json"},
+	"equivalentProperty": "cr:equivalentProperty",
+	"extract": "cr:extract",
+	"field": "cr:field",
+	"fileProperty": "cr:fileProperty",
+	"fileObject": "cr:fileObject",
+	"fileSet": "cr:fileSet",
+	"format": "cr:format",
+	"includes": "cr:includes",
+	"isLiveDataset": "cr:isLiveDataset",
+	"jsonPath": "cr:jsonPath",
+	"key": "cr:key",
+	"md5": "cr:md5",
+	"parentField": "cr:parentField",
+	"path": "cr:path",
+	"recordSet": "cr:recordSet",
+	"references": "cr:references",
+	"regex": "cr:regex",
+	"repeated": "cr:repeated",
+	"replace": "cr:replace",
+	"samplingRate": "cr:samplingRate",
+	"sdVersion": "cr:sdVersion",
+	"separator": "cr:separator",
+	"source": "cr:source",
+	"subField": "cr:subField",
+	"transform": "cr:transform"
+  },
+ 
+  "@type": "sc:Dataset",
+  "@id": "https://www.synapse.org/Synapse:syn77257223",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "sdVersion": "0.6",
+  "name": "FeTS2027-Task1-Segmentation-Task2-Classification",
+  "description": "Single Croissant card covering both tasks of the FeTS++ 2027 (Federated Tumor Segmentation and Classification) Challenge, which are defined over one shared imaging cohort: Task 1 (Federated Brain Tumor Segmentation) and Task 2 (brain tumour classification, glioma versus meningioma). It holds the training and validation subsets, derived from the clinically acquired, multi-institutional multi-parametric MRI cohort of the BraTS 2025 Lighthouse Challenge. One case = one subject directory containing four co-registered, skull-stripped, template-registered 3-D MRI volumes at 1 mm isotropic resolution - native T1 (t1n), post-contrast T1-weighted / T1Gd (t1c), T2-weighted (t2w) and T2-FLAIR (t2f) - all NIfTI-1 stored gzip-compressed (.nii.gz), 240x240x155 voxels. The 2,332 training cases additionally include one 3-D multi-class segmentation mask (seg) and one classification label (tumor_type); the 395 validation cases are unlabelled for both tasks, ship neither a mask nor a classification label, and their ground truth is withheld by the challenge organizers, so they are intended for evaluation only and not for model training. Segmentation masks follow the BraTS 2023 label convention: 0 = background, 1 = necrotic tumour core (NCR), 2 = peritumoral edematous/invaded tissue (ED), 3 = GD-enhancing tumour (ET); the standard BraTS evaluation regions are the enhancing tumour (ET, label 3), the tumour core (TC, labels 1 and 3) and the whole tumour (WT, labels 1, 2 and 3). The Task 2 classification label is the tumour type, glioma or meningioma (1,311 glioma and 1,021 meningioma cases in the training split), and is withheld for every validation case. Modality and mask voxel dtypes are heterogeneous (int16/float32 and uint8/uint16/int16/float32 respectively) and must be cast by the consumer. FeTS++2027_Data_Manifest.csv is the per-case index: subject ID, split, labelling flag, the five volume paths relative to the dataset root, and the training-only classification label. Site identifiers are a federated client/site grouping, NOT a train/validation/test split; the validation cases carry no site assignment. Official site assignments are the site_id_v1 column of the manifest (partition v1, institution level, 24 clients), the only partitioning used for official retraining and ranking; Task 1 and Task 2 share this same 24-client partitioning, and Task 2 defines no separate site partition; the manifest also carries partitions v2 (26 clients, institution x acquisition timeframe) and v3 (31 clients, cohort level) for methodological study, which are not part of the official ranking. This card covers 2,727 cases: 2,332 labelled training cases across 24 de-identified sites and 395 unlabelled validation cases; the full challenge cohort exceeds 3,500 patients spanning North America, Europe, Asia and Africa. Challenge submission, scoring and leaderboard evaluation are handled on the linked Synapse platform, outside this metadata. Data are released for research use under the FeTS++ 2027 data usage agreement, which requires citing the challenge publications. All files are distributed through Synapse (project syn77257223). Downloading them requires a Synapse account, registration with the challenge, and acceptance of the challenge data use agreement, which Synapse enforces at download time; this card stores no credential or access token.",
+  "license": "https://www.synapse.org/Synapse:syn77257223/wiki/643240",
+  "conditionsOfAccess": "Access requires a Synapse account, registration with the FeTS++ 2027 challenge as a team, and acceptance of the challenge data use agreement. Web downloads use the signed-in Synapse session; programmatic downloads need a Synapse personal access token with view and download scope, and unauthenticated requests to the data entities return HTTP 403. The Synapse Python client reads the token from the SYNAPSE_AUTH_TOKEN environment variable or ~/.synapseConfig; the REST calls below take the token from the Authorization header under any variable name. Python client: pip install synapseclient; export SYNAPSE_AUTH_TOKEN=<personal access token>; then syn = synapseclient.login(); manifest = syn.get('syn78870483'); training, validation = syn.get('syn77950185'), syn.get('syn77571456'). Command line: SYNAPSE_AUTH_TOKEN=<token> synapse get syn78870483. REST: GET https://repo-prod.prod.sagebase.org/repo/v1/entity/syn78870483/file with an 'Authorization: Bearer <token>' header answers with HTTP 307 and the pre-signed download URL in the Location header (the body is empty), so follow the redirect, e.g. curl -L, or read the Location header. No credential or token is stored in this card.",
+  "usageInfo": "https://python-docs.synapse.org/tutorials/authentication/",
+  "url": "https://www.synapse.org/Synapse:syn77257223/wiki/",
+  "creator": [
+	{"@type": "sc:Person", "name": "Wenyi Tang", "affiliation": {"@type": "sc:Organization", "name": "Indiana University"}},
+	{"@type": "sc:Person", "name": "Carla Pitarch-Abaigar", "affiliation": {"@type": "sc:Organization", "name": "Indiana University"}},
+	{"@type": "sc:Person", "name": "Siddhesh Thakur", "affiliation": {"@type": "sc:Organization", "name": "Indiana University"}},
+	{"@type": "sc:Person", "name": "Verena Chung", "affiliation": {"@type": "sc:Organization", "name": "Sage Bionetworks"}},
+	{"@type": "sc:Person", "name": "Konstantinos Koukoutegos", "affiliation": {"@type": "sc:Organization", "name": "Indiana University"}},
+	{"@type": "sc:Person", "name": "Alexandros Karargyris", "affiliation": {"@type": "sc:Organization", "name": "MLCommons"}},
+	{"@type": "sc:Person", "name": "Holger R. Roth", "affiliation": {"@type": "sc:Organization", "name": "NVIDIA"}},
+	{"@type": "sc:Person", "name": "Spyridon Bakas", "affiliation": {"@type": "sc:Organization", "name": "Indiana University"}}
+  ],
+  "publisher": {"@type": "sc:Organization", "name": "FeTS++ 2027 Challenge Organizing Committee"},
+  "datePublished": "2026-10-15",
+  "dateModified": "2026-12-03",
+  "version": "1.0",
+  "cr:sdVersion": "0.6",
+  "keywords": [
+	"brain tumour segmentation",
+	"glioma",
+	"meningioma",
+	"MRI",
+	"NIfTI",
+	"federated learning",
+	"FeTS",
+	"FeTS++ 2027",
+	"BraTS 2025 Lighthouse"
+  ],
+  "citeAs": "@misc{tang2026federatedtumorsegmentationclassification,\n  \ttitle={The Federated Tumor Segmentation and Classification (FeTS++) Challenge},\n  \tauthor={Wenyi Tang and Carla Pitarch-Abaigar and Siddhesh Thakur and Verena Chung and Konstantinos Koukoutegos and Alexandros Karargyris and Holger R. Roth and Spyridon Bakas},\n  \tyear={2026},\n  \teprint={2610.18771},\n  \tarchivePrefix={arXiv},\n  \tprimaryClass={cs.CV},\n  \turl={https://arxiv.org/abs/2610.18771},\n}",
+  "citation": "https://arxiv.org/abs/2610.18771",
+  "sameAs": ["https://www.synapse.org/Synapse:syn77950185"],
+ 
+  "distribution": [
+	{
+  	"@type": "cr:FileObject",
+  	"@id": "manifest-csv",
+  	"name": "FeTS++2027_Data_Manifest.csv",
+  	"description": "Per-case index: one row per case with columns subject_id, split, is_labeled, site_id_v1, site_id_v2, site_id_v3, t1c, t1n, t2f, t2w, seg, tumor_type. Paths are relative to the dataset root and match the fullpath values of the image-files and mask-files FileSets. seg and tumor_type are empty for the unlabelled validation cases, and site_id_v1, site_id_v2 and site_id_v3 are all -1 for them because the federated partition covers the training cases only. Only site_id_v1 is the official partition (institution level, 24 clients) and is used by both tasks; site_id_v2 (26 clients) and site_id_v3 (31 clients) are alternative partitionings provided for methodological study and are not used for official ranking. Published on Synapse (syn78870483); downloading it requires a Synapse account and acceptance of the challenge data use agreement.",
+  	"contentUrl": "https://www.synapse.org/Synapse:syn78870483",
+  	"encodingFormat": "text/csv",
+  	"contentSize": "877200 B",
+  	"sha256": "07d4693a67780ddb7be9ae29bba36c049429ff9e40bb41e817db9d8738f6ab4d"
+	},
+	{
+  	"@type": "cr:FileObject",
+  	"@id": "training-archive",
+  	"name": "Training_Data.zip",
+  	"description": "Archive containing the training/ tree: 2,332 subject directories x 5 NIfTI-1 volumes (t1c, t1n, t2f, t2w, seg). Distributed via Synapse (syn77950185); downloading requires a Synapse account and acceptance of the challenge data use agreement.",
+  	"contentUrl": "https://www.synapse.org/Synapse:syn77950185",
+  	"encodingFormat": "application/zip",
+  	"contentSize": "34283408904 B",
+  	"sha256": "1f3c53390f592224211bd8f31ec9e1790cfdc034affda6742e1ccc52c72f1dd9"
+	},
+	{
+  	"@type": "cr:FileObject",
+  	"@id": "validation-archive",
+  	"name": "Validation_Data.zip",
+  	"description": "Archive containing the validation/ tree: 395 subject directories x 4 NIfTI-1 volumes (t1c, t1n, t2f, t2w). No segmentation masks are shipped for the validation split. Distributed via Synapse (syn77571456); downloading requires a Synapse account and acceptance of the challenge data use agreement.",
+  	"contentUrl": "https://www.synapse.org/Synapse:syn77571456",
+  	"encodingFormat": "application/zip",
+  	"contentSize": "5543870178 B",
+  	"sha256": "a4f58a4c7527cbd319e077f1e99a827a61535065c76788a2b7a0312b92393ebd"
+	},
+	{
+  	"@type": "cr:FileSet",
+  	"@id": "image-files",
+  	"name": "MRI volumes (t1c, t1n, t2f, t2w)",
+  	"description": "All modality volumes across the training and validation splits: 10,908 files.",
+  	"containedIn": [{"@id": "training-archive"}, {"@id": "validation-archive"}],
+  	"encodingFormat": "application/gzip",
+  	"includes": [
+    	"training/*/*_t1c.nii.gz",
+    	"training/*/*_t1n.nii.gz",
+    	"training/*/*_t2f.nii.gz",
+    	"training/*/*_t2w.nii.gz",
+    	"validation/*/*_t1c.nii.gz",
+    	"validation/*/*_t1n.nii.gz",
+    	"validation/*/*_t2f.nii.gz",
+    	"validation/*/*_t2w.nii.gz"
+  	]
+	},
+	{
+  	"@type": "cr:FileSet",
+  	"@id": "mask-files",
+  	"name": "Segmentation masks (seg)",
+  	"description": "Multi-class segmentation masks: 2,332 files. Present for the training split only; the validation split is unlabelled.",
+  	"containedIn": [{"@id": "training-archive"}],
+  	"encodingFormat": "application/gzip",
+  	"includes": "training/*/*_seg.nii.gz"
+	}
+  ],
+ 
+  "recordSet": [
+	{
+  	"@type": "cr:RecordSet",
+  	"@id": "splits",
+  	"name": "Splits",
+  	"description": "The two splits of the challenge cohort. 'training' holds the labelled cases; 'validation' holds the evaluation cases, which are unlabelled for both tasks and whose ground truth is withheld by the organizers. Values correspond to the 'split' column of FeTS++2027_Data_Manifest.csv; the mapping is by name because this card deliberately uses no cross-RecordSet references.",
+  	"dataType": "cr:Split",
+  	"key": {"@id": "splits/name"},
+  	"field": [
+    	{"@type": "cr:Field", "@id": "splits/name", "name": "Split name", "dataType": "sc:Text"},
+    	{"@type": "cr:Field", "@id": "splits/url", "name": "Split semantics", "dataType": ["sc:Text", "cr:Split"]}
+  	],
+  	"data": [
+    	{"splits/name": "training", "splits/url": "cr:TrainingSplit"},
+    	{"splits/name": "validation", "splits/url": "cr:ValidationSplit"}
+  	]
+	},
+	{
+  	"@type": "cr:RecordSet",
+  	"@id": "tumor_types",
+  	"name": "Tumour types",
+  	"description": "Enumeration of the classification labels used by the challenge's glioma-versus-meningioma classification task. Values correspond to the 'tumor_type' column of FeTS++2027_Data_Manifest.csv; the mapping is by name because this card deliberately uses no cross-RecordSet references. These labels are published for the training split only.",
+  	"dataType": "sc:Enumeration",
+  	"key": {"@id": "tumor_types/name"},
+  	"field": [
+    	{"@type": "cr:Field", "@id": "tumor_types/name", "name": "Tumour type name", "dataType": "sc:Text"},
+    	{"@type": "cr:Field", "@id": "tumor_types/url", "name": "Tumour type semantics", "dataType": "sc:URL"}
+  	],
+  	"data": [
+    	{"tumor_types/name": "glioma", "tumor_types/url": "https://www.wikidata.org/wiki/Q1365309"},
+    	{"tumor_types/name": "meningioma", "tumor_types/url": "https://www.wikidata.org/wiki/Q369157"}
+  	]
+	},
+	{
+  	"@type": "cr:RecordSet",
+  	"@id": "cases",
+  	"name": "Cases",
+  	"description": "One record per case: 2,727 records, from FeTS++2027_Data_Manifest.csv. Path values are relative to the dataset root and are identical to the fullpath values of the image-files and mask-files FileSets, so they can be matched by string equality. 'seg' and 'tumor_type' are empty for the 395 unlabelled validation cases, and 'site_id_v1' is -1 for them because the federated site partition covers the training cases only.",
+  	"key": {"@id": "cases/subject_id"},
+  	"field": [
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/subject_id",
+      	"name": "Subject ID",
+      	"description": "De-identified case identifier, e.g. FETS2027_Tr_00000.",
+      	"dataType": "sc:Text",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "subject_id"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/split",
+      	"name": "Split",
+      	"description": "Either 'training' (labelled) or 'validation' (unlabelled evaluation cases).",
+      	"dataType": ["sc:Text", "wd:Q3985153"],
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "split"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/is_labeled",
+      	"name": "Is labelled",
+      	"description": "True when the task labels (the segmentation mask and the classification label) are shipped for the case; false for every validation case, whose labels are withheld.",
+      	"dataType": "sc:Boolean",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "is_labeled"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/site_id_v1",
+      	"name": "Federated site code (official partition v1)",
+      	"description": "Official federated site code under partition v1: institution level, 24 clients. -1 for the validation split, whose site assignment is not disclosed. Partition v1 is the only partitioning used for official retraining and ranking; v2 and v3 are not modelled by this card.",
+      	"dataType": "sc:Integer",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "site_id_v1"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/t1c",
+      	"name": "Post-contrast T1-weighted (T1Gd) path",
+      	"dataType": "sc:Text",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "t1c"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/t1n",
+      	"name": "Native T1-weighted (T1) path",
+      	"dataType": "sc:Text",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "t1n"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/t2f",
+      	"name": "T2-FLAIR path",
+      	"dataType": "sc:Text",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "t2f"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/t2w",
+      	"name": "T2-weighted path",
+      	"dataType": "sc:Text",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "t2w"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/seg",
+      	"name": "Segmentation mask path",
+      	"description": "Path to the segmentation mask; empty for the unlabelled validation cases.",
+      	"dataType": "sc:Text",
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "seg"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "cases/tumor_type",
+      	"name": "Tumour type",
+      	"description": "Classification label: glioma or meningioma. Empty for every validation case, whose labels are withheld.",
+      	"dataType": ["sc:Text", "cr:Label"],
+      	"source": {"fileObject": {"@id": "manifest-csv"}, "extract": {"column": "tumor_type"}}
+    	}
+  	]
+	},
+	{
+  	"@type": "cr:RecordSet",
+  	"@id": "images",
+  	"name": "MRI volumes",
+  	"description": "One record per modality volume (t1c, t1n, t2f, t2w) across both splits: 10,908 records. Keyed by the volume path relative to the dataset root, which matches the path columns of the cases RecordSet.",
+  	"key": {"@id": "images/file_path"},
+  	"field": [
+    	{
+      	"@type": "cr:Field",
+      	"@id": "images/file_path",
+      	"name": "Volume path",
+      	"dataType": "sc:Text",
+      	"source": {"fileSet": {"@id": "image-files"}, "extract": {"fileProperty": "fullpath"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "images/content",
+      	"name": "Volume content (NIfTI-1, gzip)",
+      	"description": "Raw bytes of the gzip-compressed NIfTI-1 volume. An atomic type is listed ahead of sc:ImageObject because mlcroissant casts sc:ImageObject through Pillow/tifffile, which cannot decode NIfTI.",
+      	"dataType": ["sc:Text", "sc:ImageObject"],
+      	"source": {"fileSet": {"@id": "image-files"}, "extract": {"fileProperty": "content"}}
+    	}
+  	]
+	},
+	{
+  	"@type": "cr:RecordSet",
+  	"@id": "masks",
+  	"name": "Segmentation masks",
+  	"description": "One record per labelled training case: 2,332 records. The absence of records for the validation split is how this card expresses that validation is unlabelled. Labels follow the BraTS 2023 convention: 0 = background, 1 = necrotic tumour core (NCR), 2 = peritumoral edematous/invaded tissue (ED), 3 = GD-enhancing tumour (ET). Croissant 1.0 defines cr:SegmentationMask for binary 2-D overlays or polygons, so it is used here only as the closest available semantic type for a 3-D multi-class label volume.",
+  	"key": {"@id": "masks/file_path"},
+  	"field": [
+    	{
+      	"@type": "cr:Field",
+      	"@id": "masks/file_path",
+      	"name": "Mask path",
+      	"dataType": "sc:Text",
+      	"source": {"fileSet": {"@id": "mask-files"}, "extract": {"fileProperty": "fullpath"}}
+    	},
+    	{
+      	"@type": "cr:Field",
+      	"@id": "masks/content",
+      	"name": "Mask content (NIfTI-1, gzip)",
+      	"description": "Raw bytes of the gzip-compressed NIfTI-1 label volume (BraTS 2023 labels: 0 background, 1 NCR, 2 ED, 3 ET). An atomic type is listed ahead of cr:SegmentationMask and sc:ImageObject because mlcroissant casts sc:ImageObject through Pillow/tifffile, which cannot decode NIfTI.",
+      	"dataType": ["sc:Text", "cr:SegmentationMask", "sc:ImageObject", "cr:Label"],
+      	"source": {"fileSet": {"@id": "mask-files"}, "extract": {"fileProperty": "content"}}
+    	}
+  	]
+	}
+  ]
+}

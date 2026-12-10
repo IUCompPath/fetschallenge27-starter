@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build per-site brain_tumor datalists from the FeTS 2027 Task 1 partition CSV.
+"""Build per-site brain_tumor datalists from the FeTS 2027 Task 1 data release.
 
-This organizer-side helper reads ``Task1_Segmentation_Partition.csv`` (columns
-``ID,Site_ID``), matches every listed case against a FeTS training tree, holds
-out a configurable number of labeled cases for validation, and writes the
-runtime layout consumed by ``run-local``/``run-official``:
+This organizer-side helper reads the released ``FeTS++2027_Data_Manifest.csv``
+(columns ``subject_id`` and ``site_id_v1``; validation rows carry ``-1`` and are
+ignored), or a legacy partition CSV (columns ``ID,Site_ID``). It matches every
+listed case against a FeTS training tree, holds out a configurable number of
+labeled cases for validation, and writes the runtime layout consumed by
+``run-local``/``run-official``:
 
     <data-root>/brain_tumor/datalist/site-<id>.json
     <data-root>/brain_tumor/datalist/site-All.json
@@ -38,9 +40,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--partition-csv",
+        "--manifest",
+        dest="partition_csv",
         type=Path,
         required=True,
-        help="CSV with ID,Site_ID columns (e.g. Task1_Segmentation_Partition.csv)",
+        help=(
+            "Released FeTS++2027_Data_Manifest.csv (subject_id, site_id_v1) or a "
+            "legacy partition CSV with ID,Site_ID columns"
+        ),
     )
     parser.add_argument(
         "--training-dir",
@@ -76,13 +83,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def read_partition_csv(path: Path) -> dict[str, str]:
-    """Read a case-to-site partition mapping from a CSV file.
+    """Read a case-to-site partition mapping from the released files.
+
+    Accepts either the released manifest (``subject_id`` and ``site_id_v1``;
+    rows whose split is not ``training`` or whose site is ``-1`` are skipped) or
+    a legacy partition CSV (``ID`` and ``Site_ID``).
 
     Args:
-        path: Path to a CSV with ``ID`` and ``Site_ID`` columns.
+        path: Path to the released manifest or a legacy partition CSV.
 
     Returns:
-        A mapping of case ID to site ID.
+        A mapping of case ID to official (partition v1) site ID.
 
     Raises:
         ValueError: If required columns are missing or rows are malformed.
@@ -91,13 +102,26 @@ def read_partition_csv(path: Path) -> dict[str, str]:
     with Path(path).open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         fieldnames = set(reader.fieldnames or ())
-        if not {"ID", "Site_ID"}.issubset(fieldnames):
+        if {"subject_id", "site_id_v1"}.issubset(fieldnames):
+            case_column, site_column = "subject_id", "site_id_v1"
+            split_column = "split" if "split" in fieldnames else None
+        elif {"ID", "Site_ID"}.issubset(fieldnames):
+            case_column, site_column = "ID", "Site_ID"
+            split_column = None
+        else:
             raise ValueError(
-                f"{path} must contain 'ID' and 'Site_ID' columns; found {sorted(fieldnames)}"
+                f"{path} must contain 'ID' and 'Site_ID' columns, or the released "
+                f"manifest's 'subject_id' and 'site_id_v1' columns; found "
+                f"{sorted(fieldnames)}"
             )
         for row in reader:
-            case_id = (row.get("ID") or "").strip()
-            site_id = (row.get("Site_ID") or "").strip()
+            if split_column and (row.get(split_column) or "").strip() != "training":
+                continue
+            case_id = (row.get(case_column) or "").strip()
+            site_id = (row.get(site_column) or "").strip()
+            if site_id == "-1":
+                # Validation cases carry no disclosed site assignment.
+                continue
             if not case_id or not site_id:
                 raise ValueError(f"{path} contains a row with an empty ID or Site_ID")
             if mapping.get(case_id, site_id) != site_id:
@@ -204,6 +228,7 @@ def build_layout(
     datalist_dir = cohort_root / "datalist"
     dataset_dir.mkdir(parents=True, exist_ok=True)
     datalist_dir.mkdir(parents=True, exist_ok=True)
+    _reset_generated_datalists(datalist_dir)
 
     if file_mode == "copy":
         for case_id in case_ids:
@@ -271,6 +296,18 @@ def build_layout(
 def _site_sort_key(site_id: str):
     stripped = site_id.lstrip("+-")
     return (0, int(site_id)) if stripped.isdigit() else (1, site_id)
+
+
+def _reset_generated_datalists(datalist_dir: Path) -> None:
+    """Drop the site lists written by an earlier run.
+
+    The generated ``site-*.json`` files are a set: a rebuild must not leave the
+    file of a site that no longer has training cases behind, because the runtime
+    discovers every ``site-*.json`` in the directory and would keep training on
+    cases this run held out for validation.
+    """
+    for path in sorted(datalist_dir.glob("site-*.json")):
+        path.unlink()
 
 
 def _case_to_entry(case_id: str, case, path_builder) -> dict:
