@@ -26,7 +26,8 @@ The starter reports local scores. The official ranking formula is not final, and
 repository does not compute a ranking score yet.
 
 - **Task 1 — segmentation.** The starter reports mean validation Dice across ET, TC and
-  WT for each site, and the mean of those site scores for the cohort. NSD and the efficiency term are part of the
+  WT for each site, and the mean of those site scores for the cohort, evaluated with the
+  best global checkpoint. NSD and the efficiency term are part of the
   challenge design but are **not measured by this code**. The provisional official ranking is a
   weighted combination of normalised Dice, normalised NSD and normalised efficiency, with the
   weights still being confirmed; the current proposal is on the
